@@ -92,12 +92,12 @@ function createPersistenceStores({
 }
 
 /**
- * Built-in SQLite persistence adapter for trusted, application-owned
- * Cloudflare Durable Objects. This is distinct from generated Cloudflare
- * agent persistence, which Flue initializes itself.
+ * Creates a SQLite-backed {@link PersistenceAdapter} for application-owned
+ * Cloudflare Durable Objects. Generated Cloudflare agents initialize
+ * persistence automatically and do not use this adapter.
  *
- * The Durable Object class hosting this adapter must be created with a
- * Wrangler `new_sqlite_classes` migration.
+ * The Durable Object class that hosts this adapter must be introduced through
+ * a Wrangler `new_sqlite_classes` migration.
  *
  * @example
  * ```ts

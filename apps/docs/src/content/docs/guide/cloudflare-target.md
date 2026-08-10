@@ -296,9 +296,9 @@ import { durableObjectSqlite } from '@flue/runtime/cloudflare';
 function durableObjectSqlite(storage: DurableObjectStorage): PersistenceAdapter;
 ```
 
-Creates Flue's SQLite persistence adapter over an application-owned Durable Object's storage. It is for trusted hosts that deliberately assemble Flue persistence themselves; generated Cloudflare agents initialize their persistence automatically and do not need this API.
+Creates a SQLite-backed `PersistenceAdapter` for application-owned Cloudflare Durable Objects. Generated Cloudflare agents initialize persistence automatically and do not use this API.
 
-The class must use a Wrangler `new_sqlite_classes` migration. A Flue runtime bootstrap calls the adapter's `migrate()` and `connect()` methods to initialize and obtain the coupled submission, canonical conversation-stream, and attachment stores. The adapter does not configure `db.ts`, create an agent class, or schedule/recover agent work.
+The class must be introduced through a Wrangler `new_sqlite_classes` migration. During runtime initialization, Flue calls `migrate()` and `connect()` to obtain the submission, conversation-stream, and attachment stores. The adapter does not configure `db.ts`, create an agent class, or schedule or recover agent work.
 
 ```ts
 import { DurableObject } from 'cloudflare:workers';
