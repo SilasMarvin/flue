@@ -1,7 +1,7 @@
 ---
 title: Cloudflare
 description: Understand the Cloudflare-specific runtime behavior and APIs for Flue applications.
-lastReviewedAt: 2026-07-21
+lastReviewedAt: 2026-08-07
 ---
 
 The Cloudflare target builds your agents for the Cloudflare platform. Each agent runs inside its own Durable Object class, using the Agents SDK, Workers AI, Cloudflare Sandbox, Cloudflare Shell, and other Worker primitives where appropriate. Durable Objects give each agent conversation its own persistent state, durable execution, and global addressability out of the box.
@@ -286,6 +286,28 @@ Use `app.ts` for custom HTTP routes and middleware. `cloudflare.ts` must not def
 Use `cloudflare.ts` for Worker-level events such as inbound email, queues, or cron handlers that are not owned by a specific generated agent class. To deliver scheduled input to an agent from one of these handlers, import the agent function and call `dispatch(Agent, { id, message })` — dispatch needs no mount and bypasses HTTP middleware. See [Schedules](/docs/guide/schedules/) for a Cron Trigger example.
 
 ## Reference
+
+### `durableObjectSqlite(...)`
+
+```ts
+import type { PersistenceAdapter } from '@flue/runtime/adapter';
+import { durableObjectSqlite } from '@flue/runtime/cloudflare';
+
+function durableObjectSqlite(storage: DurableObjectStorage): PersistenceAdapter;
+```
+
+Creates a SQLite-backed `PersistenceAdapter` for application-owned Cloudflare Durable Objects. Generated Cloudflare agents initialize persistence automatically and do not use this API.
+
+The class must be introduced through a Wrangler `new_sqlite_classes` migration. During runtime initialization, Flue calls `migrate()` and `connect()` to obtain the submission, conversation-stream, and attachment stores. The adapter does not configure `db.ts`, create an agent class, or schedule or recover agent work.
+
+```ts
+import { DurableObject } from 'cloudflare:workers';
+import { durableObjectSqlite } from '@flue/runtime/cloudflare';
+
+export class ApplicationHost extends DurableObject {
+  readonly persistence = durableObjectSqlite(this.ctx.storage);
+}
+```
 
 ### `extend(...)`
 
